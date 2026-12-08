@@ -10,6 +10,8 @@ metadata:
   name: {{ .Release.Name }}
   labels:
     {{- include "platform-lib.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   replicas: {{ .Values.replicaCount | default 1 }}
   selector:
