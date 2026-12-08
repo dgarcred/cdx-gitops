@@ -15,7 +15,7 @@ spec:
       kind: Namespace
   roles:
     - name: developers
-      description: Desarrolladores: ver, sincronizar y ver logs
+      description: Desarrolladores, ver, sincronizar y ver logs
       policies:
         - p, proj:cdx:developers, applications, get, cdx/*, allow
         - p, proj:cdx:developers, applications, sync, cdx/*, allow
