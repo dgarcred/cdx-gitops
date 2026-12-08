@@ -4,11 +4,11 @@ replicaCount: 1
 port: 8080
 image:
   repository: nginxinc/nginx-unprivileged
-  tag: "1.28-alpine"
+  tag: "1.29-alpine"
 configMap:
   enabled: true
   values:
-    LOG_LEVEL: "DEBUG"
+    LOG_LEVEL: "INFO"
   files:
     application.yaml: |
       server:
