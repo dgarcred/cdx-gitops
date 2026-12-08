@@ -5,3 +5,11 @@ port: 8080
 image:
   repository: nginxinc/nginx-unprivileged
   tag: "1.28-alpine"
+configMap:
+  enabled: true
+  values:
+    LOG_LEVEL: "DEBUG"
+  files:
+    application.yaml: |
+      server:
+        port: 8080
