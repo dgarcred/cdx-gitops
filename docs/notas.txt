@@ -1,0 +1,3 @@
+Preguntar:
+- mejor forma de poner defaults en un library chart para que no haya que pasar nada a través de los values.yaml
+

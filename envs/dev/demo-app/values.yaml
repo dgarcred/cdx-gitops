@@ -1,0 +1,7 @@
+team: platform
+size: small
+replicaCount: 1
+port: 8080
+image:
+  repository: nginxinc/nginx-unprivileged
+  tag: "1.27-alpine"
