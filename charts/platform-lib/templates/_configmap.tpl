@@ -7,6 +7,8 @@ metadata:
   name: {{ $configMap.name | default .Release.Name }}
   labels:
     {{- include "platform-lib.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 data:
   {{- range $key, $value := $configMap.values }}
     {{ $key }}: {{ $value | quote }}
