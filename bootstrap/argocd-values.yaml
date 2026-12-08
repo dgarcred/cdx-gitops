@@ -1,0 +1,6 @@
+configs:
+  cm:
+    accounts.dev: login
+  rbac:
+    policy.csv: |
+      g, dev, proj:cdx:developers
