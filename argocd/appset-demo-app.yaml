@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: demo-app
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - list:
+        elements:
+          - env: dev
+          - env: pre
+          - env: pro
+  template:
+    metadata:
+      name: "demo-app-{{.env}}"
+    spec:
+      project: cdx
+      source:
+        repoURL: https://github.com/dgarcred/cdx-gitops.git
+        targetRevision: main
+        path: charts/demo-app
+        helm:
+          releaseName: demo-app
+          valueFiles:
+            - "../../envs/{{.env}}/demo-app/values.yaml"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "demo-{{.env}}"
+      syncPolicy:
+        syncOptions:
+          - CreateNamespace=true
+  # dev y pre se sincronizan solos; pro, de forma manual y controlada
+  templatePatch: |
+    {{- if ne .env "pro" }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+    {{- end }}
