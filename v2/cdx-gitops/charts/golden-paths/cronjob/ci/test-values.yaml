@@ -1,6 +1,0 @@
-team: payments
-environment: dev
-image:
-  repository: localhost:5001/payments-report
-  tag: "1.0.0"
-schedule: "0 3 * * *"

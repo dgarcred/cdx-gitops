@@ -1,5 +1,0 @@
-apiVersion: v2
-name: platform-lib
-description: Plantillas comunes para todos los microservicios
-type: library
-version: 0.2.0

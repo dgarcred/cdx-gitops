@@ -1,7 +1,0 @@
-# Ficha del servicio en el catálogo (la lee el ApplicationSet).
-app: demo-app
-team: payments
-goldenPath: web-service
-# Revisión de Git del chart golden path. dev sigue main; pre/pro fijan una etiqueta
-# (p. ej. "web-service-v0.1.0") cuando empecéis a versionar el estándar.
-chartRevision: main

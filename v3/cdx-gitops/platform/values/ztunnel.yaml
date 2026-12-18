@@ -1,6 +1,0 @@
-# ztunnel: proxy L4 por nodo (DaemonSet). Aporta mTLS y autorización L4
-# a todos los pods de los namespaces con istio.io/dataplane-mode=ambient.
-resources:
-  requests:
-    cpu: 50m
-    memory: 64Mi

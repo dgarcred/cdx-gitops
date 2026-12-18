@@ -1,4 +1,0 @@
-{{ include "cdx.name" . }} desplegado con el golden path web-service ({{ .Chart.Version }}) en {{ .Values.environment }}.
-{{- if .Values.route.enabled }}
-URL: http://{{ .Values.route.hostname }}:8088  (con port-forward al Gateway)
-{{- end }}

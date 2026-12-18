@@ -1,15 +1,21 @@
-team: platform
+# demo-app · dev
+team: payments
+image:
+  repository: nginxinc/nginx-unprivileged   # el pipeline de Jenkins lo cambiará a kind-registry:5000/demo-app
+  tag: "1.27-alpine"
 size: small
 replicaCount: 1
 port: 8080
-image:
-  repository: nginxinc/nginx-unprivileged
-  tag: "1.29-alpine"
-configMap:
+probes:
+  readinessPath: /
+  livenessPath: /
+env:
+  SPRING_PROFILES_ACTIVE: dev
+# Secretos desde Vault. Ruta por convención: cdx/<entorno>/<app>/<name>
+#   → secret/cdx/dev/demo-app/db  (sin ruta explícita)
+secrets:
+  - name: db
+route:
   enabled: true
-  values:
-    LOG_LEVEL: "INFO"
-  files:
-    application.yaml: |
-      server:
-        port: 8080
+  hostname: demo-app-dev.localtest.me
+

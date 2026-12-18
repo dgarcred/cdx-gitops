@@ -1,8 +1,0 @@
-// CASO: microservicio Java/Spring. Todo el estándar en dos líneas.
-@Library('cdx-lib') _
-javaServicePipeline(
-  appName: 'demo-app',
-  baseVersion: '1.0',
-  sonar: false,             // true cuando haya SonarQube
-  scanSeverity: 'CRITICAL'  // en pro podríais exigir también HIGH
-)

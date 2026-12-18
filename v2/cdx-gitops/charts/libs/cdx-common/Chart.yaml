@@ -1,5 +1,0 @@
-apiVersion: v2
-name: cdx-common
-description: Helpers comunes de la plataforma CDX (nombres, etiquetas, imagen, tamaños, validaciones)
-type: library
-version: 0.1.0

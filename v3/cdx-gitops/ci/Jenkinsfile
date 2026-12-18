@@ -1,3 +1,0 @@
-// CI del repositorio GitOps. Toda la lógica vive en la shared library.
-@Library('cdx-lib') _
-chartPipeline()
