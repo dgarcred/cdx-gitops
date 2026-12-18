@@ -1,0 +1,19 @@
+# Falco con el driver eBPF moderno (sin módulo de kernel).
+driver:
+  kind: modern_ebpf
+tty: true
+falcosidekick:
+  enabled: false            # en producción: enviar alertas a Slack/Teams/SIEM
+# Reglas propias además de las oficiales (falco_rules.yaml)
+customRules:
+  cdx-rules.yaml: |-
+    - rule: Shell en un contenedor de servicio CDX
+      desc: Alguien abrió una shell interactiva en un pod de un namespace de servicios
+      condition: >
+        spawned_process and container and proc.name in (sh, bash, ash, zsh)
+        and proc.tty != 0 and k8s.ns.name startswith "payments-"
+      output: >
+        Shell en contenedor de servicio (usuario=%user.name pod=%k8s.pod.name
+        ns=%k8s.ns.name imagen=%container.image.repository comando=%proc.cmdline)
+      priority: WARNING
+      tags: [cdx, mitre_execution]

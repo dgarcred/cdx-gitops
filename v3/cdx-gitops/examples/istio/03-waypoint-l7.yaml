@@ -1,0 +1,35 @@
+# Waypoint: proxy L7 (Envoy) opcional por namespace. Solo si necesitas políticas L7.
+# 1. kubectl apply -f 03-waypoint-l7.yaml
+# 2. kubectl label ns payments-dev istio.io/use-waypoint=waypoint
+#    (Argo CD no gestiona esa etiqueta concreta; para hacerlo permanente, añádela
+#     al managedNamespaceMetadata del ApplicationSet)
+# 3. Prueba: GET / permitido, DELETE denegado (403)
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: waypoint
+  namespace: payments-dev
+  labels:
+    istio.io/waypoint-for: service
+spec:
+  gatewayClassName: istio-waypoint
+  listeners:
+    - name: mesh
+      port: 15008
+      protocol: HBONE
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: demo-app-read-only
+  namespace: payments-dev
+spec:
+  targetRefs:
+    - kind: Service
+      group: ""
+      name: demo-app
+  action: ALLOW
+  rules:
+    - to:
+        - operation:
+            methods: ["GET", "HEAD"]

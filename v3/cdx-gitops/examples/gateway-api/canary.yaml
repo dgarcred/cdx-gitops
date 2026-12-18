@@ -1,0 +1,81 @@
+# CANARY con Gateway API: el 90 % del tráfico a la versión estable y el 10 % a la nueva.
+# Requisitos: demo-app desplegado en payments-dev (Service "demo-app").
+# 1. Despliega la versión canary:
+#    kubectl -n payments-dev create deployment demo-app-canary --image=nginxinc/nginx-unprivileged:1.28-alpine --port=8080
+#    (fallará por las políticas de Kyverno → buen ejercicio: ¿qué le falta? Usa este fichero entero.)
+# 2. kubectl apply -f canary.yaml
+# 3. for i in $(seq 1 20); do curl -s -o /dev/null -w "%{header_json}\n" http://demo-app-dev.localtest.me:8088/ | jq -r '.server[0]'; done
+#    (o añade una cabecera distinta en cada versión y cuéntalas)
+#
+# OJO: el HTTPRoute "demo-app" lo gestiona Argo CD (selfHeal). Para el ejercicio
+# usamos un HOSTNAME distinto y así no hay conflicto.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app-canary
+  namespace: payments-dev
+  labels:
+    app.kubernetes.io/name: demo-app-canary
+    team: payments
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: demo-app-canary
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: demo-app-canary
+        team: payments
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: app
+          image: nginxinc/nginx-unprivileged:1.28-alpine
+          ports:
+            - containerPort: 8080
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-app-canary
+  namespace: payments-dev
+spec:
+  selector:
+    app.kubernetes.io/name: demo-app-canary
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: demo-app-weighted
+  namespace: payments-dev
+spec:
+  parentRefs:
+    - name: cdx-gateway
+      namespace: istio-ingress
+      sectionName: http
+  hostnames: ["demo-app-canary.localtest.me"]
+  rules:
+    # Regla 1: los testers fuerzan la versión nueva con una cabecera
+    - matches:
+        - headers:
+            - name: x-canary
+              value: "true"
+      backendRefs:
+        - name: demo-app-canary
+          port: 80
+    # Regla 2: reparto por pesos para el resto
+    - backendRefs:
+        - name: demo-app
+          port: 80
+          weight: 90
+        - name: demo-app-canary
+          port: 80
+          weight: 10

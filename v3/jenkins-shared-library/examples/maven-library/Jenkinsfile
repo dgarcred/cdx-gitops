@@ -1,0 +1,3 @@
+// CASO: librería Java compartida (se publica, no se despliega).
+@Library('cdx-lib') _
+mavenLibraryPipeline(nexusCredentials: 'nexus')

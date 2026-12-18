@@ -1,0 +1,9 @@
+apiVersion: v2
+name: cdx-workloads
+description: Objetos Kubernetes estándar de la plataforma CDX, construidos sobre cdx-common
+type: library
+version: 0.1.0
+dependencies:
+  - name: cdx-common
+    version: 0.1.0
+    repository: file://../cdx-common

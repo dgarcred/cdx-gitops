@@ -1,0 +1,63 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Golden path "web-service". Valores por defecto = el estándar de la plataforma.
+# Un servicio solo debería declarar lo que le diferencia (team, imagen, ruta...).
+# El contrato completo está validado por values.schema.json.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Equipo propietario (obligatorio). Se usa en etiquetas, namespaces y políticas.
+team: ""
+# Entorno (dev|pre|pro). Lo inyecta el ApplicationSet: no lo pongas en los values.
+environment: ""
+
+image:
+  repository: ""
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Perfil de recursos: small | medium | large | custom (con 'resources')
+size: small
+resources: {}
+
+replicaCount: 1
+port: 8080
+
+probes:
+  readinessPath: /
+  livenessPath: /
+  startup: false          # true para apps de arranque lento (Java/Spring)
+
+# Variables de entorno no sensibles
+env: {}
+args: []
+
+# Secretos desde Vault vía External Secrets Operator.
+#   - name: db                       → Secret "<app>-db", ruta cdx/<entorno>/<app>/db
+#   - name: api; vaultPath: x/y/z    → ruta explícita
+secrets: []
+secretStore: vault
+
+service:
+  enabled: true
+
+route:
+  enabled: false
+  hostname: ""
+  path: /
+  timeout: ""             # p. ej. "10s"
+  gateway: {}             # name / namespace / sectionName (por defecto, el Gateway de la plataforma)
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+pdb:
+  enabled: false
+  minAvailable: 1
+
+topologySpread: false
+readOnlyRootFilesystem: false
+
+serviceAccount:
+  automountToken: false

@@ -1,0 +1,12 @@
+apiVersion: v2
+name: web-service
+description: "Golden path: servicio HTTP (API/microservicio) expuesto por el Gateway de la plataforma"
+type: application
+version: 0.1.0
+annotations:
+  cdx.io/golden-path: "true"
+  cdx.io/owner: platform-team
+dependencies:
+  - name: cdx-workloads
+    version: 0.1.0
+    repository: file://../../libs/cdx-workloads

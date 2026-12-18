@@ -1,0 +1,5 @@
+# Excepciones de Trivy (misconfiguraciones aceptadas). Cada línea, con su justificación
+# y fecha de revisión: una excepción sin motivo es deuda de seguridad escondida.
+#
+# Ejemplo:
+# KSV014  # readOnlyRootFilesystem: nginx necesita escribir en /tmp → resuelto con emptyDir en v0.3.0 (revisar 2027-01)

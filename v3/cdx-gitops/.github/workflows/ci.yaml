@@ -1,0 +1,74 @@
+# La MISMA CI que ci/Jenkinsfile, en GitHub Actions. Se ejecuta en cada PR: márcala como
+# "required status check" en la protección de main (Settings → Branches).
+#
+# SEGURIDAD DE LA CADENA DE SUMINISTRO DEL PROPIO CI: aquí las acciones van por etiqueta
+# (@v4) para que se lea mejor. En producción, fíjalas por SHA de commit
+# (uses: actions/checkout@<sha40>  # v4.x.y) y deja que Renovate/Dependabot las actualice:
+# una etiqueta se puede mover, y ha habido ataques reales así (tj-actions/changed-files, 2025).
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0                    # historial completo: gitleaks y orden de promoción
+
+      - name: Secretos (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: azure/setup-helm@v4
+      - name: yq
+        run: sudo wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 && sudo chmod +x /usr/local/bin/yq
+
+      - name: YAML lint
+        run: pip install yamllint && yamllint -c .yamllint .
+
+      - name: Orden de promoción (dev → pre → pro)
+        if: github.event_name == 'pull_request'
+        run: ./scripts/check-promotion-order.sh origin/${{ github.base_ref }}
+
+      - name: Dependencias de charts
+        run: ./scripts/build-chart-deps.sh
+
+      - uses: helm/chart-testing-action@v2
+      - name: Helm lint (chart-testing)
+        run: ct lint --config ci/ct.yaml --all
+
+      - name: Tests unitarios (helm-unittest)
+        run: |
+          helm plugin install https://github.com/helm-unittest/helm-unittest
+          for c in charts/golden-paths/*/; do [ -d "$c/tests" ] && helm unittest "$c"; done
+
+      - name: Render de todos los servicios
+        run: ./scripts/render-all.sh rendered
+
+      - name: kubeconform
+        run: |
+          wget -qO- https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz
+          ./kubeconform -strict -summary \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            rendered/
+
+      - uses: kyverno/action-install-cli@v0.2.0
+      - name: Políticas Kyverno
+        run: kyverno apply platform/manifests/kyverno-policies/ --resource rendered/ --values-file ci/kyverno-values.yaml --audit-warn
+
+      - name: Hardening (Trivy config)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: rendered/
+          severity: HIGH,CRITICAL
+          exit-code: "1"

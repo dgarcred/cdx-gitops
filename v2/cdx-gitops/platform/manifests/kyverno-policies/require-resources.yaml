@@ -1,0 +1,33 @@
+# ESTÁNDAR: todo contenedor declara requests de CPU/memoria y límite de memoria.
+# Ámbito: namespaces de servicios (los que tienen la etiqueta cdx.io/team).
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-resources
+  annotations:
+    policies.kyverno.io/title: Recursos obligatorios
+    policies.kyverno.io/description: Evita pods sin requests (scheduling ciego) o sin límite de memoria (riesgo para el nodo).
+spec:
+  background: true
+  rules:
+    - name: requests-and-memory-limit
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaceSelector:
+                matchExpressions:
+                  - key: cdx.io/team
+                    operator: Exists
+      validate:
+        failureAction: Enforce
+        message: "Todos los contenedores deben definir requests de CPU y memoria y limits de memoria."
+        pattern:
+          spec:
+            containers:
+              - resources:
+                  requests:
+                    cpu: "?*"
+                    memory: "?*"
+                  limits:
+                    memory: "?*"

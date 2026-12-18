@@ -1,0 +1,33 @@
+# Política de auditoría del API server. Las reglas se evalúan EN ORDEN: gana la primera
+# que coincide. Patrón típico del CKS: no registrar ruido, registrar mucho lo sensible.
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages:
+  - RequestReceived
+rules:
+  # 1. Ruido: no registrar lecturas de salud ni de eventos
+  - level: None
+    nonResourceURLs: ["/healthz*", "/livez*", "/readyz*", "/version"]
+  - level: None
+    resources:
+      - group: ""
+        resources: ["events"]
+  # 2. Secrets y ConfigMaps: solo metadatos (¡nunca el contenido en el log!)
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["secrets", "configmaps"]
+  # 3. Cambios de RBAC y de exec/attach/port-forward: petición completa
+  - level: RequestResponse
+    resources:
+      - group: rbac.authorization.k8s.io
+        resources: ["roles", "rolebindings", "clusterroles", "clusterrolebindings"]
+  - level: Request
+    resources:
+      - group: ""
+        resources: ["pods/exec", "pods/attach", "pods/portforward"]
+  # 4. Escrituras en general: la petición
+  - level: Request
+    verbs: ["create", "update", "patch", "delete", "deletecollection"]
+  # 5. Lo demás: metadatos
+  - level: Metadata

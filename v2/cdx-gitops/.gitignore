@@ -1,0 +1,8 @@
+# Nunca subir material sensible del bootstrap de Vault
+bootstrap/.vault-init.json
+*.token
+.env
+# Artefactos locales
+/rendered/
+*.tgz
+!charts/**/charts/*.tgz

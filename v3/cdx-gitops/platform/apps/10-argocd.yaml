@@ -1,0 +1,34 @@
+# Argo CD se gestiona a sí mismo. Lo instaló bootstrap/01-argocd.sh con la misma
+# versión y values; esta Application "adopta" esa instalación.
+# Sin finalizer y sin prune: borrar esta Application NO debe desinstalar Argo CD.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-30"
+spec:
+  project: platform
+  sources:
+    - repoURL: https://argoproj.github.io/argo-helm
+      chart: argo-cd
+      targetRevision: 0.0.0-PIN-ME
+      helm:
+        releaseName: argocd
+        valueFiles:
+          - $values/platform/values/argocd.yaml
+    - repoURL: https://github.com/CHANGE_ME/cdx-gitops.git
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true   # las CRDs de Argo CD superan el límite de kubectl apply clásico
+

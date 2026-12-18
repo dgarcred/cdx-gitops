@@ -1,0 +1,19 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "argocd": {
+    "fileMatch": ["platform/apps/.+\\.yaml$"]
+  },
+  "packageRules": [
+    {
+      "description": "Las cuatro piezas de Istio se actualizan juntas",
+      "matchPackageNames": ["base", "istiod", "cni", "ztunnel"],
+      "groupName": "istio"
+    },
+    {
+      "description": "Actualizaciones mayores: siempre revisión manual",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}

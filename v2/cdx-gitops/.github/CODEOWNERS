@@ -1,0 +1,8 @@
+# Quién revisa qué (GitHub exige su aprobación en la PR con branch protection)
+*                     @CHANGE_ME
+/platform/            @CHANGE_ME
+/charts/              @CHANGE_ME
+/bootstrap/           @CHANGE_ME
+/workloads/projects/  @CHANGE_ME
+# Cada equipo revisa su catálogo, p. ej.:
+# /envs/*/orders-api/ @org/payments

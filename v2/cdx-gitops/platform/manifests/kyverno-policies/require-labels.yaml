@@ -1,0 +1,25 @@
+# ESTÁNDAR: etiquetas de propiedad. Sin 'team' no sabemos a quién avisar.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-labels
+spec:
+  background: true
+  rules:
+    - name: team-and-name
+      match:
+        any:
+          - resources:
+              kinds: [Deployment, StatefulSet, CronJob]
+              namespaceSelector:
+                matchExpressions:
+                  - key: cdx.io/team
+                    operator: Exists
+      validate:
+        failureAction: Enforce
+        message: "Los workloads deben tener las etiquetas 'team' y 'app.kubernetes.io/name'."
+        pattern:
+          metadata:
+            labels:
+              team: "?*"
+              app.kubernetes.io/name: "?*"

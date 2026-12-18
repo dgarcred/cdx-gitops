@@ -1,0 +1,7 @@
+team: payments
+environment: dev
+image:
+  repository: kind-registry:5000/payments-consumer
+  tag: "1.0.0"
+secrets:
+  - name: kafka

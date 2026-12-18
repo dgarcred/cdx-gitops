@@ -1,0 +1,6 @@
+// CASO: frontend Angular servido por nginx sin root.
+@Library('cdx-lib') _
+frontendPipeline(
+  appName: 'payments-web',
+  testCommand: 'npm run test:ci'
+)

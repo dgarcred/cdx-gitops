@@ -1,0 +1,14 @@
+# Desde Kubernetes 1.30, AppArmor se configura en el securityContext (antes: anotaciones).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: apparmor-demo
+spec:
+  containers:
+    - name: demo
+      image: busybox:1.36
+      command: ["sh", "-c", "echo hola > /tmp/f; echo exit=$?; sleep 3600"]
+      securityContext:
+        appArmorProfile:
+          type: Localhost
+          localhostProfile: k8s-deny-write

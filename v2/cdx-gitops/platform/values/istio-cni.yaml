@@ -1,0 +1,2 @@
+# Agente CNI de Istio: redirige el tráfico de los pods al ztunnel de su nodo.
+profile: ambient

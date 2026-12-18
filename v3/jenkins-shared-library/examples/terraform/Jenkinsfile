@@ -1,0 +1,73 @@
+// CASO: infraestructura como código con Terraform.
+// Patrón: PLAN en cada PR (se revisa como código) y APPLY solo en main tras aprobación.
+// El plan aprobado es EXACTAMENTE el que se aplica (stash del fichero de plan).
+pipeline {
+  agent none
+  options {
+    timeout(time: 1, unit: 'HOURS')
+    disableConcurrentBuilds()          // nunca dos applies a la vez sobre el mismo estado
+    timestamps()
+  }
+  environment {
+    TF_IN_AUTOMATION = 'true'
+  }
+  stages {
+    stage('Plan') {
+      agent {
+        kubernetes {
+          yaml '''
+            apiVersion: v1
+            kind: Pod
+            spec:
+              containers:
+                - name: terraform
+                  image: hashicorp/terraform:1.9
+                  command: ["sleep"]
+                  args: ["infinity"]
+          '''
+          defaultContainer 'terraform'
+        }
+      }
+      steps {
+        sh '''
+          terraform fmt -check -recursive
+          terraform init -input=false
+          terraform validate
+          terraform plan -input=false -out=tfplan
+          terraform show -no-color tfplan > plan.txt
+        '''
+        archiveArtifacts artifacts: 'plan.txt'
+        stash name: 'plan', includes: 'tfplan,.terraform/**,.terraform.lock.hcl'
+      }
+    }
+    stage('Aprobación') {
+      when { branch 'main' }
+      // Sin agente: esperar la aprobación no consume un pod
+      steps {
+        input message: 'Revisa plan.txt (artefacto del build). ¿Aplicar?', ok: 'Aplicar'
+      }
+    }
+    stage('Apply') {
+      when { branch 'main' }
+      agent {
+        kubernetes {
+          yaml '''
+            apiVersion: v1
+            kind: Pod
+            spec:
+              containers:
+                - name: terraform
+                  image: hashicorp/terraform:1.9
+                  command: ["sleep"]
+                  args: ["infinity"]
+          '''
+          defaultContainer 'terraform'
+        }
+      }
+      steps {
+        unstash 'plan'
+        sh 'terraform apply -input=false tfplan'
+      }
+    }
+  }
+}

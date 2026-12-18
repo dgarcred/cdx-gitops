@@ -1,0 +1,62 @@
+# Pod efímero para builds Java. Un contenedor por herramienta; todos comparten el
+# workspace. El agente (jnlp) lo añade el plugin de Kubernetes automáticamente.
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    cdx.io/ci: java
+spec:
+  containers:
+  - name: maven
+    image: maven:3.9-eclipse-temurin-21
+    command: ["sleep"]
+    args: ["infinity"]
+    resources:
+      requests: {cpu: 500m, memory: 1Gi}
+      limits: {memory: 2Gi}
+    volumeMounts:
+      - name: m2-cache
+        mountPath: /root/.m2
+  - name: gitleaks
+    image: ghcr.io/gitleaks/gitleaks:v8.21.2   # detección de secretos
+    command: ["sleep"]
+    args: ["infinity"]
+    securityContext:
+      runAsUser: 0                             # escribe el informe en el workspace
+  - name: hadolint
+    image: hadolint/hadolint:v2.12.0-alpine    # lint de Dockerfile
+    command: ["sleep"]
+    args: ["infinity"]
+  - name: buildkit
+    image: moby/buildkit:v0.17.3        # fija y revisa periódicamente
+    command: ["sleep"]
+    args: ["infinity"]
+    securityContext:
+      privileged: true                 # SOLO laboratorio (prod: rootless/Buildah)
+    resources:
+      requests: {cpu: 200m, memory: 512Mi}
+  - name: trivy
+    # Trivy: SCA, IaC, escaneo de imagen y SBOM. También ejecuta cosign (se descarga).
+    image: aquasec/trivy:0.57.1          # fija una versión verificada
+    command: ["sleep"]
+    args: ["infinity"]
+    resources:
+      requests: {cpu: 100m, memory: 256Mi}
+  - name: yq
+    image: mikefarah/yq:4.44.5
+    command: ["sleep"]
+    args: ["infinity"]
+    securityContext:
+      runAsUser: 0                     # escribe en el workspace compartido
+  - name: git
+    image: alpine/git:latest            # fija una versión concreta
+    command: ["sleep"]
+    args: ["infinity"]
+  - name: curl
+    image: curlimages/curl:8.11.1
+    command: ["sleep"]
+    args: ["infinity"]
+  volumes:
+    # Caché de dependencias Maven entre builds (PVC en producción; emptyDir aquí)
+    - name: m2-cache
+      emptyDir: {}

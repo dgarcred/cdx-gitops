@@ -1,0 +1,4 @@
+// Todo el CI/CD estándar de un microservicio Java en dos líneas.
+// La lógica vive en la shared library cdx-lib (vars/javaServicePipeline.groovy).
+@Library('cdx-lib') _
+javaServicePipeline(appName: 'demo-app')

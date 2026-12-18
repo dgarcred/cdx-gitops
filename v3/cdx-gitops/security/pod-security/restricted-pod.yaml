@@ -1,0 +1,32 @@
+# Pod que cumple el perfil "restricted" y además es inmutable (rootfs de solo lectura).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hardened
+spec:
+  automountServiceAccountToken: false      # no necesita hablar con la API: sin token
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 101
+    runAsGroup: 101
+    fsGroup: 101
+    seccompProfile:
+      type: RuntimeDefault                 # filtro de syscalls por defecto del runtime
+  containers:
+    - name: nginx
+      image: nginxinc/nginx-unprivileged:1.27-alpine
+      ports:
+        - containerPort: 8080
+      securityContext:
+        allowPrivilegeEscalation: false    # sin setuid/sudo
+        readOnlyRootFilesystem: true       # contenedor inmutable
+        capabilities:
+          drop: ["ALL"]
+      resources:
+        requests: { cpu: 10m, memory: 32Mi }
+        limits: { memory: 64Mi }
+      volumeMounts:
+        - { name: tmp, mountPath: /tmp }   # lo único escribible
+  volumes:
+    - name: tmp
+      emptyDir: {}

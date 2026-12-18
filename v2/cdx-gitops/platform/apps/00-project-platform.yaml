@@ -1,0 +1,26 @@
+# AppProject de PLATAFORMA. Solo el equipo de plataforma gestiona estas herramientas:
+# pueden crear recursos de clúster (CRDs, webhooks, ClusterRoles...).
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-100"
+spec:
+  description: Herramientas de plataforma (solo equipo de plataforma)
+  sourceRepos:
+    - https://github.com/CHANGE_ME/cdx-gitops.git
+    - https://github.com/kubernetes-sigs/gateway-api.git
+    - https://argoproj.github.io/argo-helm
+    - https://istio-release.storage.googleapis.com/charts
+    - https://kyverno.github.io/kyverno/
+    - https://helm.releases.hashicorp.com
+    - https://charts.external-secrets.io
+    - https://charts.jenkins.io
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"

@@ -1,0 +1,7 @@
+# Plano de control de Istio en modo AMBIENT (sin sidecars).
+profile: ambient
+pilot:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi

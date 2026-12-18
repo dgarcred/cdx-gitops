@@ -1,0 +1,60 @@
+# Kyverno · Solo se admiten imágenes de kind-registry:5000 FIRMADAS con nuestra clave
+# y con un SBOM (CycloneDX) atestiguado.
+#
+# Cómo activarla:
+#   1. Pega el contenido de bootstrap/cosign.pub en los dos bloques publicKeys.
+#   2. Copia este fichero a platform/manifests/kyverno-policies/ (Argo CD lo aplicará).
+#   3. Empieza en Audit → revisa PolicyReports → pasa a Enforce.
+#
+# Prueba: despliega una imagen sin firmar del registro (docker push localhost:5001/x:1)
+# en payments-dev → con Enforce, Kyverno la rechaza.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-image-signatures
+  annotations:
+    policies.kyverno.io/title: Imágenes firmadas y con SBOM
+spec:
+  webhookTimeoutSeconds: 30
+  background: false
+  rules:
+    - name: signed-and-sbom
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaceSelector:
+                matchExpressions:
+                  - key: cdx.io/team
+                    operator: Exists
+      verifyImages:
+        - imageReferences:
+            - "kind-registry:5000/*"
+          failureAction: Audit          # → Enforce cuando todo esté firmado
+          required: true
+          verifyDigest: true            # exige referencia por digest (inmutable)
+          mutateDigest: false           # el chart ya fija el digest; no lo cambiamos en admisión
+          attestors:
+            - entries:
+                - keys:
+                    publicKeys: |-
+                      -----BEGIN PUBLIC KEY-----
+                      PEGA-AQUI-EL-CONTENIDO-DE-bootstrap/cosign.pub
+                      -----END PUBLIC KEY-----
+                    rekor:
+                      ignoreTlog: true  # laboratorio sin Rekor (firmamos con --tlog-upload=false)
+                    ctlog:
+                      ignoreSCT: true
+          attestations:
+            - type: https://cyclonedx.org/bom
+              attestors:
+                - entries:
+                    - keys:
+                        publicKeys: |-
+                          -----BEGIN PUBLIC KEY-----
+                          PEGA-AQUI-EL-CONTENIDO-DE-bootstrap/cosign.pub
+                          -----END PUBLIC KEY-----
+                        rekor:
+                          ignoreTlog: true
+                        ctlog:
+                          ignoreSCT: true

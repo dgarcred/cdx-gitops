@@ -1,0 +1,27 @@
+# Punto de entrada único del clúster, implementado por Istio (gatewayClassName: istio).
+# Istio crea automáticamente el Deployment y el Service "cdx-gateway-istio".
+# En kind no hay LoadBalancer: lo exponemos como ClusterIP y accedemos con port-forward:
+#   kubectl -n istio-ingress port-forward svc/cdx-gateway-istio 8088:80
+#   http://<host>.localtest.me:8088   (localtest.me resuelve siempre a 127.0.0.1)
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: cdx-gateway
+  namespace: istio-ingress
+  annotations:
+    networking.istio.io/service-type: ClusterIP
+spec:
+  gatewayClassName: istio
+  listeners:
+    - name: http
+      hostname: "*.localtest.me"
+      port: 80
+      protocol: HTTP
+      allowedRoutes:
+        namespaces:
+          # Solo los namespaces marcados pueden colgar rutas de este Gateway.
+          # (Los de servicios los marca el ApplicationSet; istio-ingress, la app "gateway".)
+          from: Selector
+          selector:
+            matchLabels:
+              cdx.io/gateway-access: "true"

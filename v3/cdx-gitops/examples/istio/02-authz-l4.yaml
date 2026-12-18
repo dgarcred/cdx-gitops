@@ -1,0 +1,26 @@
+# Autorización L4 (la aplica ztunnel, sin waypoint).
+# Política "denegar por defecto" para payments-dev + permitir solo:
+#   - el Gateway de entrada (SA del gateway de Istio)
+#   - pods del propio namespace
+# Prueba: desde un pod de OTRO namespace del mesh, curl demo-app.payments-dev → conexión rechazada.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-all
+  namespace: payments-dev
+spec: {}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-gateway-and-same-namespace
+  namespace: payments-dev
+spec:
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/istio-ingress/sa/cdx-gateway-istio
+        - source:
+            namespaces: ["payments-dev"]

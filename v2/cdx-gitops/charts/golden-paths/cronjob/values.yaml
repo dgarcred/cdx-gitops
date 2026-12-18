@@ -1,0 +1,22 @@
+# Golden path "cronjob".
+team: ""
+environment: ""
+image:
+  repository: ""
+  tag: ""
+  pullPolicy: IfNotPresent
+schedule: ""                 # formato cron, p. ej. "0 3 * * *"
+timeZone: Europe/Madrid
+concurrencyPolicy: Forbid    # nunca dos ejecuciones a la vez
+backoffLimit: 2
+activeDeadlineSeconds: 3600
+size: small
+resources: {}
+env: {}
+args: []
+secrets: []
+secretStore: vault
+topologySpread: false
+readOnlyRootFilesystem: false
+serviceAccount:
+  automountToken: false

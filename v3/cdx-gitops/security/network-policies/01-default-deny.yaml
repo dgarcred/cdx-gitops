@@ -1,0 +1,10 @@
+# Deniega TODO el tráfico de entrada y salida de todos los pods del namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+spec:
+  podSelector: {}           # todos los pods
+  policyTypes:
+    - Ingress
+    - Egress

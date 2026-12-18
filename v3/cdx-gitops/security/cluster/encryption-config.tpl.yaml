@@ -1,0 +1,16 @@
+# Cifrado en reposo de Secrets en etcd. El PRIMER proveedor de la lista es el que cifra;
+# los demás solo sirven para leer datos antiguos. 'identity' (sin cifrado) va al final para
+# poder leer los Secrets que existían antes de activar el cifrado.
+# Tras activarlo, recifra todo: kubectl get secrets -A -o json | kubectl replace -f -
+# Producción: proveedor KMS v2 (la clave vive en un KMS/HSM, no en un fichero del nodo).
+apiVersion: apiserver.config.k8s.io/v1
+kind: EncryptionConfiguration
+resources:
+  - resources:
+      - secrets
+    providers:
+      - aescbc:
+          keys:
+            - name: key1
+              secret: __KEY__
+      - identity: {}

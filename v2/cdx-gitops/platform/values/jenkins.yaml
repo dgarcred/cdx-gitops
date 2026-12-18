@@ -1,0 +1,168 @@
+# Jenkins 100 % como código:
+#  - Configuración: JCasC (este fichero)
+#  - Jobs: Job DSL dentro de JCasC (seed declarativo)
+#  - Credenciales: Secrets creados por ESO desde Vault (nunca en Git)
+#  - Pipelines: shared library "cdx-lib" en su propio repositorio
+controller:
+  numExecutors: 0                 # el controlador no ejecuta builds: solo agentes efímeros
+  admin:
+    createSecret: false
+    existingSecret: jenkins-admin # lo crea ESO (platform/manifests/jenkins-secrets)
+    userKey: jenkins-admin-user
+    passwordKey: jenkins-admin-password
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1Gi
+    limits:
+      memory: 2Gi
+
+  # Plugins (en producción, fija versiones: nombre:versión)
+  installPlugins:
+    - kubernetes
+    - workflow-aggregator
+    - git
+    - configuration-as-code
+    - job-dsl
+    - credentials-binding
+    - junit
+    - pipeline-utility-steps
+    - pipeline-graph-view
+    - timestamper
+  installLatestPlugins: true
+
+  # Secrets montados en /run/secrets/additional → disponibles en JCasC como ${<secret>-<clave>}
+  additionalExistingSecrets:
+    - name: jenkins-github
+      keyName: username
+    - name: jenkins-github
+      keyName: token
+
+  JCasC:
+    defaultConfig: true
+    configScripts:
+      01-system: |
+        jenkins:
+          systemMessage: "CDX · Jenkins gestionado por Argo CD + JCasC. No lo configures a mano: cambia platform/values/jenkins.yaml."
+          quietPeriod: 0
+      02-credentials: |
+        credentials:
+          system:
+            domainCredentials:
+              - credentials:
+                  - usernamePassword:
+                      scope: GLOBAL
+                      id: github-pat
+                      description: "GitHub PAT (Vault → ESO → Jenkins)"
+                      username: "${jenkins-github-username}"
+                      password: "${jenkins-github-token}"
+      03-shared-library: |
+        unclassified:
+          globalLibraries:
+            libraries:
+              - name: "cdx-lib"
+                defaultVersion: "main"
+                implicit: false
+                allowVersionOverride: true
+                retriever:
+                  modernSCM:
+                    scm:
+                      git:
+                        remote: "https://github.com/CHANGE_ME/jenkins-shared-library.git"
+                        credentialsId: "github-pat"
+      04-jobs: |
+        jobs:
+          - script: |
+              folder('apps') {
+                description('Microservicios de negocio (un Multibranch por repositorio)')
+              }
+          - script: |
+              folder('platform') {
+                description('CI de la plataforma (charts, políticas)')
+              }
+          - script: |
+              multibranchPipelineJob('apps/demo-app') {
+                displayName('demo-app')
+                branchSources {
+                  branchSource {
+                    source {
+                      git {
+                        id('demo-app')
+                        remote('https://github.com/CHANGE_ME/demo-app.git')
+                        credentialsId('github-pat')
+                        traits {
+                          gitBranchDiscovery()
+                          gitTagDiscovery()
+                        }
+                      }
+                    }
+                  }
+                }
+                factory {
+                  workflowBranchProjectFactory {
+                    scriptPath('Jenkinsfile')
+                  }
+                }
+                orphanedItemStrategy {
+                  discardOldItems {
+                    numToKeep(5)
+                  }
+                }
+                triggers {
+                  periodicFolderTrigger {
+                    interval('2m')
+                  }
+                }
+              }
+          - script: |
+              multibranchPipelineJob('platform/cdx-gitops') {
+                displayName('cdx-gitops (CI de charts)')
+                branchSources {
+                  branchSource {
+                    source {
+                      git {
+                        id('cdx-gitops')
+                        remote('https://github.com/CHANGE_ME/cdx-gitops.git')
+                        credentialsId('github-pat')
+                        traits {
+                          gitBranchDiscovery()
+                        }
+                      }
+                    }
+                  }
+                }
+                factory {
+                  workflowBranchProjectFactory {
+                    scriptPath('ci/Jenkinsfile')
+                  }
+                }
+                triggers {
+                  periodicFolderTrigger {
+                    interval('5m')
+                  }
+                }
+              }
+          - script: |
+              pipelineJob('platform/promote') {
+                displayName('Promocionar servicio entre entornos')
+                definition {
+                  cps {
+                    sandbox(true)
+                    script('''
+                      @Library('cdx-lib') _
+                      promotePipeline(configRepo: 'github.com/CHANGE_ME/cdx-gitops.git')
+                    ''')
+                  }
+                }
+              }
+
+persistence:
+  enabled: true
+  size: 4Gi
+
+agent:
+  # Plantilla por defecto del plugin Kubernetes; los pipelines definen sus propios pods.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi

@@ -1,0 +1,225 @@
+# Jenkins 100 % como código:
+#  - Configuración: JCasC (este fichero)
+#  - Jobs: Job DSL dentro de JCasC (seed declarativo)
+#  - Credenciales: Secrets creados por ESO desde Vault (nunca en Git)
+#  - Pipelines: shared library "cdx-lib" en su propio repositorio
+controller:
+  numExecutors: 0                 # el controlador no ejecuta builds: solo agentes efímeros
+  admin:
+    createSecret: false
+    existingSecret: jenkins-admin # lo crea ESO (platform/manifests/jenkins-secrets)
+    userKey: jenkins-admin-user
+    passwordKey: jenkins-admin-password
+  resources:
+    requests:
+      cpu: 250m
+      memory: 1Gi
+    limits:
+      memory: 2Gi
+
+  # Plugins (en producción, fija versiones: nombre:versión)
+  installPlugins:
+    - kubernetes
+    - workflow-aggregator
+    - git
+    - github-branch-source      # descubre ramas, PRs y tags de GitHub y publica el estado del build en la PR
+    - basic-branch-build-strategies  # decidir qué se construye: ramas, PRs, tags
+    - configuration-as-code
+    - job-dsl
+    - credentials-binding
+    - junit
+    - pipeline-utility-steps
+    - pipeline-graph-view
+    - timestamper
+  installLatestPlugins: true
+
+  # Secrets montados en /run/secrets/additional → disponibles en JCasC como ${<secret>-<clave>}
+  additionalExistingSecrets:
+    - name: jenkins-github
+      keyName: username
+    - name: jenkins-github
+      keyName: token
+    - name: jenkins-cosign
+      keyName: private-key
+    - name: jenkins-cosign
+      keyName: password
+    - name: jenkins-cosign
+      keyName: public-key
+
+  JCasC:
+    defaultConfig: true
+    configScripts:
+      01-system: |
+        jenkins:
+          systemMessage: "CDX · Jenkins gestionado por Argo CD + JCasC. No lo configures a mano: cambia platform/values/jenkins.yaml."
+          quietPeriod: 0
+      02-credentials: |
+        credentials:
+          system:
+            domainCredentials:
+              - credentials:
+                  - usernamePassword:
+                      scope: GLOBAL
+                      id: github-pat
+                      description: "GitHub PAT (Vault → ESO → Jenkins)"
+                      username: "${jenkins-github-username}"
+                      password: "${jenkins-github-token}"
+                  # Firma de imágenes (cosign). La clave privada nunca sale de Vault/Jenkins;
+                  # la pública también está en la política de Kyverno (verify-images).
+                  - string:
+                      scope: GLOBAL
+                      id: cosign-key
+                      description: "Clave privada de cosign (PEM)"
+                      secret: "${jenkins-cosign-private-key}"
+                  - string:
+                      scope: GLOBAL
+                      id: cosign-password
+                      description: "Contraseña de la clave de cosign"
+                      secret: "${jenkins-cosign-password}"
+                  - string:
+                      scope: GLOBAL
+                      id: cosign-public-key
+                      description: "Clave pública de cosign (PEM)"
+                      secret: "${jenkins-cosign-public-key}"
+      03-shared-library: |
+        unclassified:
+          globalLibraries:
+            libraries:
+              - name: "cdx-lib"
+                defaultVersion: "main"
+                implicit: false
+                allowVersionOverride: true
+                retriever:
+                  modernSCM:
+                    scm:
+                      git:
+                        remote: "https://github.com/CHANGE_ME/jenkins-shared-library.git"
+                        credentialsId: "github-pat"
+      04-jobs: |
+        jobs:
+          - script: |
+              folder('apps') {
+                description('Microservicios de negocio (un Multibranch por repositorio)')
+              }
+          - script: |
+              folder('platform') {
+                description('CI de la plataforma (charts, políticas)')
+              }
+          - script: |
+              // Fuente GitHub (no git genérico): descubre ramas, PULL REQUESTS y TAGS,
+              // y publica el resultado del build como "status check" en la PR de GitHub.
+              multibranchPipelineJob('apps/demo-app') {
+                displayName('demo-app')
+                branchSources {
+                  branchSource {
+                    source {
+                      github {
+                        id('demo-app')
+                        repoOwner('CHANGE_ME')
+                        repository('demo-app')
+                        repositoryUrl('https://github.com/CHANGE_ME/demo-app')
+                        configuredByUrl(true)
+                        credentialsId('github-pat')
+                        traits {
+                          gitHubBranchDiscovery {
+                            strategyId(1)       // ramas que NO son origen de una PR (evita builds duplicados)
+                          }
+                          gitHubPullRequestDiscovery {
+                            strategyId(1)       // construir la PR mezclada con main (lo que quedará tras el merge)
+                          }
+                          gitHubTagDiscovery()
+                        }
+                      }
+                    }
+                    // Los tags se descubren pero NO se construyen solos: hay que activarlo
+                    buildStrategies {
+                      buildRegularBranches()
+                      buildChangeRequests {
+                        ignoreTargetOnlyChanges(true)
+                        ignoreUntrustedChanges(true)
+                      }
+                      buildTags {
+                        atLeastDays('-1')
+                        atMostDays('7')
+                      }
+                    }
+                  }
+                }
+                factory {
+                  workflowBranchProjectFactory {
+                    scriptPath('Jenkinsfile')
+                  }
+                }
+                orphanedItemStrategy {
+                  discardOldItems {
+                    numToKeep(5)
+                  }
+                }
+                triggers {
+                  periodicFolderTrigger {
+                    interval('2m')      // en el lab no hay webhook (Jenkins local); en prod: webhook de GitHub
+                  }
+                }
+              }
+          - script: |
+              // CI del repo GitOps: valida cada PR (incluidas las de promoción que abre Jenkins)
+              // y su resultado es un check obligatorio para poder hacer merge.
+              multibranchPipelineJob('platform/cdx-gitops') {
+                displayName('cdx-gitops (CI de la configuración)')
+                branchSources {
+                  branchSource {
+                    source {
+                      github {
+                        id('cdx-gitops')
+                        repoOwner('CHANGE_ME')
+                        repository('cdx-gitops')
+                        repositoryUrl('https://github.com/CHANGE_ME/cdx-gitops')
+                        configuredByUrl(true)
+                        credentialsId('github-pat')
+                        traits {
+                          gitHubBranchDiscovery {
+                            strategyId(1)
+                          }
+                          gitHubPullRequestDiscovery {
+                            strategyId(1)
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                factory {
+                  workflowBranchProjectFactory {
+                    scriptPath('ci/Jenkinsfile')
+                  }
+                }
+                triggers {
+                  periodicFolderTrigger {
+                    interval('2m')
+                  }
+                }
+              }
+          - script: |
+              pipelineJob('platform/promote') {
+                displayName('Promocionar servicio entre entornos')
+                definition {
+                  cps {
+                    sandbox(true)
+                    script('''
+                      @Library('cdx-lib') _
+                      promotePipeline(configRepo: 'github.com/CHANGE_ME/cdx-gitops.git')
+                    ''')
+                  }
+                }
+              }
+
+persistence:
+  enabled: true
+  size: 4Gi
+
+agent:
+  # Plantilla por defecto del plugin Kubernetes; los pipelines definen sus propios pods.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi

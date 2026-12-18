@@ -1,0 +1,21 @@
+# demo-app · pre
+team: payments
+image:
+  repository: nginxinc/nginx-unprivileged   # el pipeline de Jenkins lo cambiará a localhost:5001/demo-app
+  tag: "1.27-alpine"
+size: small
+replicaCount: 2
+port: 8080
+probes:
+  readinessPath: /
+  livenessPath: /
+env:
+  SPRING_PROFILES_ACTIVE: pre
+# Secretos desde Vault. Ruta por convención: cdx/<entorno>/<app>/<name>
+#   → secret/cdx/pre/demo-app/db  (sin ruta explícita)
+secrets:
+  - name: db
+route:
+  enabled: true
+  hostname: demo-app-pre.localtest.me
+

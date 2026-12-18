@@ -1,0 +1,25 @@
+# ESTÁNDAR (en auditoría): solo imágenes de registros aprobados.
+# Empieza en Audit, revisa los PolicyReports y pasa a Enforce cuando no haya incumplimientos.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-registries
+spec:
+  background: true
+  rules:
+    - name: approved-registries
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaceSelector:
+                matchExpressions:
+                  - key: cdx.io/team
+                    operator: Exists
+      validate:
+        failureAction: Audit
+        message: "Imagen de un registro no aprobado. Aprobados: kind-registry:5000 (registro interno)."
+        pattern:
+          spec:
+            containers:
+              - image: "kind-registry:5000/*"

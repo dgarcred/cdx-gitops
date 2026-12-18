@@ -1,0 +1,7 @@
+team: payments
+environment: dev
+image:
+  repository: localhost:5001/payments-consumer
+  tag: "1.0.0"
+secrets:
+  - name: kafka

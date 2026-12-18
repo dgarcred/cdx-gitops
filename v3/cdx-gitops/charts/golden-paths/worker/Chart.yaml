@@ -1,0 +1,11 @@
+apiVersion: v2
+name: worker
+description: "Golden path: proceso en segundo plano (consumidor de Kafka/colas) sin exposición HTTP"
+type: application
+version: 0.2.0
+annotations:
+  cdx.io/golden-path: "true"
+dependencies:
+  - name: cdx-workloads
+    version: 0.2.0
+    repository: file://../../libs/cdx-workloads

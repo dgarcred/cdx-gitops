@@ -1,0 +1,15 @@
+# Kyverno en modo laboratorio (1 réplica por controlador).
+admissionController:
+  replicas: 1
+  container:
+    extraArgs:
+      # Necesario para verificar firmas de cosign en el registro HTTP del laboratorio
+      # (kind-registry:5000). En producción el registro tiene TLS y esto sobra.
+      allowInsecureRegistry: true
+backgroundController:
+  replicas: 1
+cleanupController:
+  replicas: 1
+reportsController:
+  replicas: 1
+
