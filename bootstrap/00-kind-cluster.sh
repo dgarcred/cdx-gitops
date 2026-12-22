@@ -14,7 +14,7 @@ if ! docker inspect kind-registry >/dev/null 2>&1; then
   docker run -d --restart=always -p 127.0.0.1:5001:5000 --network bridge --name kind-registry registry:2
 fi
 
-if ! kind get clusters | grep -qx "$CLUSTER"; then
+if ! grep -qx "$CLUSTER" < <(kind get clusters); then
   cat <<KIND | kind create cluster --name "$CLUSTER" --config=-
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
