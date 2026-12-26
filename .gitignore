@@ -12,3 +12,7 @@ bootstrap/cosign.key
 
 # Clave de cifrado de etcd del clúster cks
 security/cluster/generated/
+
+# Claude Code: configuración personal (el resto de .claude/ sí se comparte)
+CLAUDE.local.md
+.claude/settings.local.json
