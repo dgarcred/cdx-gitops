@@ -15,12 +15,12 @@ spec:
   sources:
     - repoURL: https://falcosecurity.github.io/charts
       chart: falco
-      targetRevision: 0.0.0-PIN-ME
+      targetRevision: 9.2.2
       helm:
         releaseName: falco
         valueFiles:
           - $values/platform/values/falco.yaml
-    - repoURL: https://github.com/CHANGE_ME/cdx-gitops.git
+    - repoURL: https://github.com/dgarcred/cdx-gitops.git
       targetRevision: main
       ref: values
   destination:

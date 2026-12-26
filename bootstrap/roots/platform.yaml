@@ -12,7 +12,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/CHANGE_ME/cdx-gitops.git
+    repoURL: https://github.com/dgarcred/cdx-gitops.git
     targetRevision: main
     path: platform/apps
   destination:

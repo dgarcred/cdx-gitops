@@ -10,7 +10,7 @@ metadata:
 spec:
   project: platform
   source:
-    repoURL: https://github.com/CHANGE_ME/cdx-gitops.git
+    repoURL: https://github.com/dgarcred/cdx-gitops.git
     targetRevision: main
     path: platform/manifests/gateway
   destination:

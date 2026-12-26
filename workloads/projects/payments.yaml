@@ -14,7 +14,7 @@ metadata:
 spec:
   description: Equipo Payments
   sourceRepos:
-    - https://github.com/CHANGE_ME/cdx-gitops.git
+    - https://github.com/dgarcred/cdx-gitops.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: "payments-*"

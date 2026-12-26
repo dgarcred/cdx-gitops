@@ -12,12 +12,12 @@ spec:
   sources:
     - repoURL: https://helm.releases.hashicorp.com
       chart: vault
-      targetRevision: 0.0.0-PIN-ME
+      targetRevision: 0.35.0
       helm:
         releaseName: vault
         valueFiles:
           - $values/platform/values/vault.yaml
-    - repoURL: https://github.com/CHANGE_ME/cdx-gitops.git
+    - repoURL: https://github.com/dgarcred/cdx-gitops.git
       targetRevision: main
       ref: values
   destination:
@@ -29,4 +29,3 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-

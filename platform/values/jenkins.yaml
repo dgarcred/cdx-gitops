@@ -93,7 +93,7 @@ controller:
                   modernSCM:
                     scm:
                       git:
-                        remote: "https://github.com/CHANGE_ME/jenkins-shared-library.git"
+                        remote: "https://github.com/dgarcred/jenkins-shared-library.git"
                         credentialsId: "github-pat"
       04-jobs: |
         jobs:
@@ -115,9 +115,9 @@ controller:
                     source {
                       github {
                         id('demo-app')
-                        repoOwner('CHANGE_ME')
+                        repoOwner('dgarcred')
                         repository('demo-app')
-                        repositoryUrl('https://github.com/CHANGE_ME/demo-app')
+                        repositoryUrl('https://github.com/dgarcred/demo-app')
                         configuredByUrl(true)
                         credentialsId('github-pat')
                         traits {
@@ -171,9 +171,9 @@ controller:
                     source {
                       github {
                         id('cdx-gitops')
-                        repoOwner('CHANGE_ME')
+                        repoOwner('dgarcred')
                         repository('cdx-gitops')
-                        repositoryUrl('https://github.com/CHANGE_ME/cdx-gitops')
+                        repositoryUrl('https://github.com/dgarcred/cdx-gitops')
                         configuredByUrl(true)
                         credentialsId('github-pat')
                         traits {
@@ -207,7 +207,7 @@ controller:
                     sandbox(true)
                     script('''
                       @Library('cdx-lib') _
-                      promotePipeline(configRepo: 'github.com/CHANGE_ME/cdx-gitops.git')
+                      promotePipeline(configRepo: 'github.com/dgarcred/cdx-gitops.git')
                     ''')
                   }
                 }
