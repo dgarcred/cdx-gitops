@@ -16,6 +16,9 @@ declare -A REPOS=(
 for name in "${!REPOS[@]}"; do helm repo add "$name" "${REPOS[$name]}" --force-update >/dev/null; done
 helm repo update >/dev/null
 
+# Topes de versión: Kyverno 1.20 (chart 3.10) rechaza las ClusterPolicy que usa este repo.
+declare -A MAX=( [kyverno/kyverno]="<3.10.0" )
+
 for f in platform/apps/*.yaml platform/apps-optional/*.yaml; do
   [ -f "$f" ] || continue
   chart=$(yq '.spec.sources[0].chart // ""' "$f")
@@ -23,7 +26,7 @@ for f in platform/apps/*.yaml platform/apps-optional/*.yaml; do
   url=$(yq '.spec.sources[0].repoURL' "$f")
   repo=""
   for name in "${!REPOS[@]}"; do [ "${REPOS[$name]}" == "$url" ] && repo=$name; done
-  version=$(helm search repo "$repo/$chart" -o json | jq -r --arg c "$repo/$chart" '.[] | select(.name==$c) | .version' | head -1)
+  version=$(helm search repo "$repo/$chart" --version "${MAX[$repo/$chart]:->0.0.0}" -o json | jq -r --arg c "$repo/$chart" '.[] | select(.name==$c) | .version' | head -1)
   current=$(yq '.spec.sources[0].targetRevision' "$f")
   if [ "${1:-}" == "--only-unpinned" ] && [[ "$current" != *PIN-ME* ]]; then continue; fi
   yq -i ".spec.sources[0].targetRevision = \"$version\"" "$f"

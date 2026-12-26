@@ -19,6 +19,12 @@ topologySpreadConstraints:
         {{- include "cdx.selectorLabels" $root | nindent 8 }}
 {{- end }}
 {{- end }}
+{{- if $v.readOnlyRootFilesystem }}
+# Raíz de solo lectura: /tmp es el único directorio escribible
+volumes:
+  - name: tmp
+    emptyDir: {}
+{{- end }}
 containers:
   - name: {{ include "cdx.name" $root }}
     image: {{ include "cdx.image" $root }}
@@ -49,6 +55,11 @@ containers:
     {{- end }}
     securityContext:
       {{- include "cdx.containerSecurityContext" $root | nindent 6 }}
+    {{- if $v.readOnlyRootFilesystem }}
+    volumeMounts:
+      - name: tmp
+        mountPath: /tmp
+    {{- end }}
     resources:
       {{- include "cdx.resources" $root | nindent 6 }}
     {{- if and .withProbes $v.port $v.probes }}

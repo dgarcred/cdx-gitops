@@ -6,6 +6,7 @@ image:
 size: small
 replicaCount: 2
 port: 8080
+readOnlyRootFilesystem: true
 probes:
   readinessPath: /
   livenessPath: /
@@ -18,4 +19,3 @@ secrets:
 route:
   enabled: true
   hostname: demo-app-pre.localtest.me
-

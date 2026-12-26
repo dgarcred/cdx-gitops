@@ -28,6 +28,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: azure/setup-helm@v4
+        with:
+          version: v4.3.3
       - name: yq
         run: sudo wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 && sudo chmod +x /usr/local/bin/yq
 
@@ -47,8 +49,9 @@ jobs:
 
       - name: Tests unitarios (helm-unittest)
         run: |
-          helm plugin install https://github.com/helm-unittest/helm-unittest
-          for c in charts/golden-paths/*/; do [ -d "$c/tests" ] && helm unittest "$c"; done
+          # Helm 4 exige verificar los plugins y este no publica firma para la instalación desde Git
+          helm plugin install --verify=false --version v1.3.0 https://github.com/helm-unittest/helm-unittest
+          for c in charts/golden-paths/*/; do if [ -d "$c/tests" ]; then helm unittest "$c"; fi; done
 
       - name: Render de todos los servicios
         run: ./scripts/render-all.sh rendered
@@ -62,8 +65,14 @@ jobs:
             rendered/
 
       - uses: kyverno/action-install-cli@v0.2.0
+        with:
+          release: v1.19.2          # la misma versión que el chart de platform/apps/20-kyverno.yaml
       - name: Políticas Kyverno
-        run: kyverno apply platform/manifests/kyverno-policies/ --resource rendered/ --values-file ci/kyverno-values.yaml --audit-warn
+        # Fichero a fichero: los entornos repiten nombres de recursos y la CLI no admite duplicados
+        run: |
+          for f in rendered/*.yaml; do
+            kyverno apply platform/manifests/kyverno-policies/ --resource "$f" --values-file ci/kyverno-values.yaml --audit-warn
+          done
 
       - name: Hardening (Trivy config)
         uses: aquasecurity/trivy-action@v0.36.0
