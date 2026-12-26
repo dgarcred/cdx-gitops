@@ -1,0 +1,6 @@
+dependencies:
+- name: cdx-workloads
+  repository: file://../../libs/cdx-workloads
+  version: 0.2.0
+digest: sha256:24720a476cad3f46ce49c8c037eec8c05d818f4f18a2d935ea8486c3c7789030
+generated: "2026-12-26T19:31:30.850962036+01:00"
