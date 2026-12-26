@@ -10,10 +10,10 @@ metadata:
 spec:
   description: Herramientas de plataforma (solo equipo de plataforma)
   sourceRepos:
-    - https://github.com/CHANGE_ME/cdx-gitops.git
+    - https://github.com/dgarcred/cdx-gitops.git
     - https://github.com/kubernetes-sigs/gateway-api.git
     - https://argoproj.github.io/argo-helm
-    - https://istio-release.storage.googleapis.com/charts
+    - https://blob.istio.io/istio-release/charts
     - https://kyverno.github.io/kyverno/
     - https://helm.releases.hashicorp.com
     - https://charts.external-secrets.io

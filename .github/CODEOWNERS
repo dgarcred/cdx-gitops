@@ -1,11 +1,11 @@
 # Quién revisa qué. Con "Require review from Code Owners" en la protección de main,
 # GitHub EXIGE su aprobación antes del merge.
-*                     @CHANGE_ME
-/platform/            @CHANGE_ME
-/charts/              @CHANGE_ME
-/bootstrap/           @CHANGE_ME
-/security/            @CHANGE_ME
-/workloads/projects/  @CHANGE_ME
+*                     @dgarcred
+/platform/            @dgarcred
+/charts/              @dgarcred
+/bootstrap/           @dgarcred
+/security/            @dgarcred
+/workloads/projects/  @dgarcred
 
 # Promociones: pre la aprueba el equipo; pro, el equipo Y plataforma/release managers.
 # En una organización real serían equipos de GitHub, p. ej.:

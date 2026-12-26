@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 declare -A REPOS=(
   [argo]=https://argoproj.github.io/argo-helm
-  [istio]=https://istio-release.storage.googleapis.com/charts
+  [istio]=https://blob.istio.io/istio-release/charts
   [kyverno]=https://kyverno.github.io/kyverno/
   [hashicorp]=https://helm.releases.hashicorp.com
   [external-secrets]=https://charts.external-secrets.io

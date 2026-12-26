@@ -13,12 +13,12 @@ spec:
   sources:
     - repoURL: https://argoproj.github.io/argo-helm
       chart: argo-cd
-      targetRevision: 0.0.0-PIN-ME
+      targetRevision: 10.20.14
       helm:
         releaseName: argocd
         valueFiles:
           - $values/platform/values/argocd.yaml
-    - repoURL: https://github.com/CHANGE_ME/cdx-gitops.git
+    - repoURL: https://github.com/dgarcred/cdx-gitops.git
       targetRevision: main
       ref: values
   destination:
@@ -30,5 +30,4 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-      - ServerSideApply=true   # las CRDs de Argo CD superan el límite de kubectl apply clásico
-
+      - ServerSideApply=true # las CRDs de Argo CD superan el límite de kubectl apply clásico

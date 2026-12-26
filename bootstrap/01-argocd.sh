@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Instala Argo CD UNA vez con Helm, usando la MISMA versión y los MISMOS values
-# que después usará Argo CD para gestionarse a sí mismo (platform/apps/argocd.yaml).
+# que después usará Argo CD para gestionarse a sí mismo (platform/apps/10-argocd.yaml).
 # Así, cuando Argo CD "adopta" su propia instalación, no hay diferencias.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION=$(yq '.spec.sources[0].targetRevision' platform/apps/argocd.yaml)
+VERSION=$(yq '.spec.sources[0].targetRevision' platform/apps/10-argocd.yaml)
 if [[ "$VERSION" == *PIN-ME* ]]; then
   echo "✘ Primero fija las versiones: ./scripts/pin-chart-versions.sh"; exit 1
 fi

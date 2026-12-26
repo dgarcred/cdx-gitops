@@ -11,7 +11,7 @@ spec:
   project: platform
   source:
     repoURL: https://github.com/kubernetes-sigs/gateway-api.git
-    targetRevision: v1.3.0   # fija la última versión estable compatible con tu Istio
+    targetRevision: v1.7.0   # fija la última versión estable compatible con tu Istio
     path: config/crd/standard
   destination:
     server: https://kubernetes.default.svc

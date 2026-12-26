@@ -12,12 +12,12 @@ spec:
   sources:
     - repoURL: https://charts.jenkins.io
       chart: jenkins
-      targetRevision: 0.0.0-PIN-ME
+      targetRevision: 5.15.26
       helm:
         releaseName: jenkins
         valueFiles:
           - $values/platform/values/jenkins.yaml
-    - repoURL: https://github.com/CHANGE_ME/cdx-gitops.git
+    - repoURL: https://github.com/dgarcred/cdx-gitops.git
       targetRevision: main
       ref: values
   destination:
@@ -29,4 +29,3 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-

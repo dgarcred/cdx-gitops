@@ -10,14 +10,14 @@ metadata:
 spec:
   project: platform
   sources:
-    - repoURL: https://istio-release.storage.googleapis.com/charts
+    - repoURL: https://blob.istio.io/istio-release/charts
       chart: base
-      targetRevision: 0.0.0-PIN-ME
+      targetRevision: 1.32.2
       helm:
         releaseName: istio-base
         valueFiles:
           - $values/platform/values/istio-base.yaml
-    - repoURL: https://github.com/CHANGE_ME/cdx-gitops.git
+    - repoURL: https://github.com/dgarcred/cdx-gitops.git
       targetRevision: main
       ref: values
   destination:
