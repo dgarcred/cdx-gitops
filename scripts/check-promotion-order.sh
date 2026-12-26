@@ -22,7 +22,8 @@ for f in $changed; do
   prev=${PREV[$env]}
   tag=$(yq '.image.tag' "$f")
   prevfile="envs/$prev/$app/values.yaml"
-  if git log -p --all -- "$prevfile" | grep -Eq "^[+ ].*tag: \"?${tag}\"?\$"; then
+  # Sin 'grep -q': cortaría la tubería al primer acierto y, con pipefail, git log fallaría (SIGPIPE)
+  if git log -p --all -- "$prevfile" | grep -E "^[+ ].*tag: \"?${tag}\"?\$" >/dev/null; then
     echo "✔ $app $tag → $env (estuvo en $prev)"
   else
     echo "✘ $app $tag → $env: esa versión NUNCA estuvo en $prev. Promociona en orden: dev → pre → pro"
