@@ -12,7 +12,7 @@ spec:
   sources:
     - repoURL: https://kyverno.github.io/kyverno/
       chart: kyverno
-      targetRevision: 3.10.0
+      targetRevision: 3.9.2 # no subir a 3.10 (Kyverno 1.20) sin migrar las ClusterPolicy
       helm:
         releaseName: kyverno
         valueFiles:

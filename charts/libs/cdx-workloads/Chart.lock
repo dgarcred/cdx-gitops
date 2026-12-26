@@ -1,6 +1,6 @@
 dependencies:
 - name: cdx-common
   repository: file://../cdx-common
-  version: 0.2.0
-digest: sha256:49b88ad7d9f0c20903b1309d93d75169aa9bb50f4b2cb0860c0cc35d3a6c0e87
-generated: "2026-12-26T19:31:27.208799998+01:00"
+  version: 0.3.0
+digest: sha256:bbe38807701dd7844ea389aa0cde2a147bcbe23f72886029a6f3fc894d0f6e36
+generated: "2026-12-26T19:43:26.749016132+01:00"

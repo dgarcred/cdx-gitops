@@ -12,4 +12,3 @@ cleanupController:
   replicas: 1
 reportsController:
   replicas: 1
-

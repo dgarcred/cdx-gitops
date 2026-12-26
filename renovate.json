@@ -6,6 +6,11 @@
   },
   "packageRules": [
     {
+      "description": "Kyverno 1.20 (chart 3.10) rechaza las ClusterPolicy: quitar este tope al migrarlas",
+      "matchPackageNames": ["kyverno"],
+      "allowedVersions": "<3.10.0"
+    },
+    {
       "description": "Las cuatro piezas de Istio se actualizan juntas",
       "matchPackageNames": ["base", "istiod", "cni", "ztunnel"],
       "groupName": "istio"

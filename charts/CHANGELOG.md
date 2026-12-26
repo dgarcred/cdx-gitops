@@ -2,6 +2,15 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/). Versionado: SemVer.
 
+## 0.3.0 · 2026-12-26
+
+### Añadido
+- Con `readOnlyRootFilesystem: true` se monta un `emptyDir` en `/tmp`, para las aplicaciones
+  que necesitan escribir ficheros temporales.
+
+### Compatibilidad
+- Compatible con 0.2.x: el valor por defecto sigue siendo `false`.
+
 ## 0.2.0 · 2026-12-10
 
 ### Añadido

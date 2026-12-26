@@ -6,6 +6,7 @@ image:
 size: medium
 replicaCount: 3
 port: 8080
+readOnlyRootFilesystem: true
 probes:
   readinessPath: /
   livenessPath: /
